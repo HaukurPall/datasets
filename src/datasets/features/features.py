@@ -1834,7 +1834,7 @@ def keep_features_dicts_synced(func):
     return wrapper
 
 
-class Features(dict):
+class Features(dict[str, FeatureType]):
     """A special dictionary that defines the internal structure of a dataset.
 
     Instantiated with a dictionary of type `dict[str, FieldType]`, where keys are the desired column names,

@@ -413,6 +413,7 @@ class Formatter(Generic[RowFormat, ColumnFormat, BatchFormat]):
             return self.format_column(pa_table)
         elif query_type == "batch":
             return self.format_batch(pa_table)
+        raise ValueError(f"Unsupported query_type: {query_type}")
 
     def format_row(self, pa_table: pa.Table) -> RowFormat:
         raise NotImplementedError
@@ -448,12 +449,12 @@ class ArrowFormatter(TableFormatter[pa.Table, pa.Array, pa.Table]):
         return self.simple_arrow_extractor().extract_batch(pa_table)
 
 
-class PythonFormatter(Formatter[Mapping, list, Mapping]):
+class PythonFormatter(Formatter[Mapping[str, Any], list, Mapping[str, list[Any]]]):
     def __init__(self, features=None, lazy=False, token_per_repo_id=None):
         super().__init__(features, token_per_repo_id)
         self.lazy = lazy
 
-    def format_row(self, pa_table: pa.Table) -> Mapping:
+    def format_row(self, pa_table: pa.Table) -> Mapping[str, Any]:
         if self.lazy:
             return LazyRow(pa_table, self)
         row = self.python_arrow_extractor().extract_row(pa_table)
@@ -465,7 +466,7 @@ class PythonFormatter(Formatter[Mapping, list, Mapping]):
         column = self.python_features_decoder.decode_column(column, pa_table.column_names[0])
         return column
 
-    def format_batch(self, pa_table: pa.Table) -> Mapping:
+    def format_batch(self, pa_table: pa.Table) -> Mapping[str, list[Any]]:
         if self.lazy:
             return LazyBatch(pa_table, self)
         batch = self.python_arrow_extractor().extract_batch(pa_table)
